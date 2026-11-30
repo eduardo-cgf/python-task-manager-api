@@ -1,4 +1,4 @@
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, HTTPException
 from sqlalchemy.orm import Session
 
 from .database import Base, engine, get_db
@@ -8,7 +8,7 @@ Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title="Task Manager API",
-    description="A simple API to manage tasks.",
+    description="An API for managing tasks, allowing users to create, read, update, and delete tasks, created with the purpose of learning FastAPI and SQLAlchemy.",
     version="0.1.0",
 )
 
@@ -23,6 +23,30 @@ def health_check():
     return {
         "status": "healthy"
     }
+
+
+@app.get("/tasks", response_model=list[schemas.TaskResponse])
+def get_tasks(db: Session = Depends(get_db)):
+
+    tasks = db.query(models.Task).all()
+
+    return tasks
+
+@app.get("/tasks/{task_id}", response_model=schemas.TaskResponse)
+def get_task(task_id: int, db: Session = Depends(get_db)):
+
+    task = db.query(models.Task).filter(
+        models.Task.id == task_id
+    ).first()
+
+    if task is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Task not found"
+        )
+
+    return task
+
 
 @app.post("/tasks", response_model=schemas.TaskResponse, status_code=201)
 def create_task(task: schemas.TaskCreate, db: Session = Depends(get_db)):
