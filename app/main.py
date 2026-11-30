@@ -54,6 +54,7 @@ def create_task(task: schemas.TaskCreate, db: Session = Depends(get_db)):
     new_task = models.Task(
         title=task.title,
         description=task.description,
+        priority=task.priority,
     )
 
     db.add(new_task)
