@@ -1,5 +1,5 @@
 from pydantic import BaseModel, ConfigDict
-
+from datetime import date, datetime
 from typing import Literal
 
 TaskPriority = Literal["low", "medium", "high"]
@@ -9,6 +9,7 @@ class TaskCreate(BaseModel):
     title: str
     description: str | None = None
     priority: TaskPriority = "medium"
+    due_date: date | None = None
 
 class TaskResponse(BaseModel):
     id: int
@@ -16,6 +17,10 @@ class TaskResponse(BaseModel):
     description: str | None
     completed: bool
     priority: TaskPriority
+
+    created_at: datetime
+    due_date: date | None
+    completed_at: datetime | None
 
     model_config = ConfigDict(from_attributes=True)
 

@@ -1,6 +1,6 @@
 from fastapi import Depends, FastAPI, HTTPException
 from sqlalchemy.orm import Session
-
+from datetime import datetime, timezone
 from .database import Base, engine, get_db
 from . import models, schemas
 
@@ -55,6 +55,7 @@ def create_task(task: schemas.TaskCreate, db: Session = Depends(get_db)):
         title=task.title,
         description=task.description,
         priority=task.priority,
+        due_date=task.due_date,
     )
 
     db.add(new_task)
@@ -98,6 +99,12 @@ def update_task(
             status_code=422,
             detail="Completed cannot be null"
         )
+
+    if task.completed and task.completed_at is None:
+        task.completed_at = datetime.now(timezone.utc)
+
+    elif not task.completed:
+        task.completed_at = None
 
     for field, value in update_data.items():
         setattr(task, field, value)
