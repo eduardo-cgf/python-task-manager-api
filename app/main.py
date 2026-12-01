@@ -1,4 +1,4 @@
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Query
 from sqlalchemy.orm import Session
 from datetime import datetime, timezone, date
 from .database import Base, engine, get_db
@@ -34,6 +34,8 @@ def get_tasks(
     completed: bool | None = None,
     due_date_from: date | None = None,
     due_date_to: date | None = None,
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=10, ge=1, le=100),
     db: Session = Depends(get_db),
 ):
 
@@ -85,7 +87,14 @@ def get_tasks(
             detail="The start date cannot be after the end date."
         )
 
-    tasks = query.order_by(models.Task.id.asc()).all()
+    # Ordering, pagination, and fetching the tasks
+    tasks = (
+        query
+        .order_by(models.Task.id.asc())
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
 
     return tasks
 
