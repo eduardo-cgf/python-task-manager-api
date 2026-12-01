@@ -154,16 +154,23 @@ def update_task(
             detail="No fields provided for update"
         )
 
-    if update_data.get("title", "not_provided") is None:
+    # Validate that required fields are not set to None
+    if "title" in update_data and update_data["title"] is None:
         raise HTTPException(
             status_code=422,
             detail="Title cannot be null"
         )
 
-    if update_data.get("completed", "not_provided") is None:
+    if "completed" in update_data and update_data["completed"] is None:
         raise HTTPException(
             status_code=422,
             detail="Completed cannot be null"
+        )
+
+    if "priority" in update_data and update_data["priority"] is None:
+        raise HTTPException(
+            status_code=422,
+            detail="Priority cannot be null"
         )
 
     if task.completed and task.completed_at is None:

@@ -28,3 +28,5 @@ class TaskUpdate(BaseModel):
     title: str | None = None
     description: str | None = None
     completed: bool | None = None
+    priority: TaskPriority | None = None
+    due_date: date | None = None
