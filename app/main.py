@@ -1,8 +1,9 @@
 from fastapi import Depends, FastAPI, HTTPException
 from sqlalchemy.orm import Session
-from datetime import datetime, timezone
+from datetime import datetime, timezone, date
 from .database import Base, engine, get_db
 from . import models, schemas
+from sqlalchemy import or_
 
 Base.metadata.create_all(bind=engine)
 
@@ -26,9 +27,65 @@ def health_check():
 
 
 @app.get("/tasks", response_model=list[schemas.TaskResponse])
-def get_tasks(db: Session = Depends(get_db)):
+def get_tasks(
 
-    tasks = db.query(models.Task).all()
+    search: str | None = None,
+    priority: schemas.TaskPriority | None = None,
+    completed: bool | None = None,
+    due_date_from: date | None = None,
+    due_date_to: date | None = None,
+    db: Session = Depends(get_db),
+):
+
+    query = db.query(models.Task)
+
+    # Search filter for title and description
+    if search:
+        search_term = f"%{search}%"
+
+        query = query.filter(
+            or_(
+                models.Task.title.ilike(search_term),
+                models.Task.description.ilike(search_term),
+            )
+        )
+
+    # Filter by priority
+    if priority is not None:
+        query = query.filter(
+            models.Task.priority == priority
+        )
+
+    # Filter by completion status
+    if completed is not None:
+        query = query.filter(
+            models.Task.completed == completed
+        )
+
+    # Filter by minimum due date
+    if due_date_from is not None:
+        query = query.filter(
+            models.Task.due_date >= due_date_from
+        )
+
+    # Filter by maximum due date
+    if due_date_to is not None:
+        query = query.filter(
+            models.Task.due_date <= due_date_to
+        )
+
+    # Verifies if the date range is valid
+    if (
+        due_date_from is not None
+        and due_date_to is not None
+        and due_date_from > due_date_to
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="The start date cannot be after the end date."
+        )
+
+    tasks = query.order_by(models.Task.id.asc()).all()
 
     return tasks
 
