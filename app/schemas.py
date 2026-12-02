@@ -8,6 +8,7 @@ TaskPriority = Literal["low", "medium", "high"]
 class TaskCreate(BaseModel):
     title: str
     description: str | None = None
+    category: str | None = None
     priority: TaskPriority = "medium"
     due_date: date | None = None
 
@@ -15,6 +16,7 @@ class TaskResponse(BaseModel):
     id: int
     title: str
     description: str | None
+    category: str | None
     completed: bool
     priority: TaskPriority
 
@@ -30,3 +32,4 @@ class TaskUpdate(BaseModel):
     completed: bool | None = None
     priority: TaskPriority | None = None
     due_date: date | None = None
+    category: str | None = None

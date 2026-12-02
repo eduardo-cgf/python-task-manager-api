@@ -120,6 +120,7 @@ def create_task(task: schemas.TaskCreate, db: Session = Depends(get_db)):
     new_task = models.Task(
         title=task.title,
         description=task.description,
+        category=task.category,
         priority=task.priority,
         due_date=task.due_date,
     )
@@ -173,14 +174,16 @@ def update_task(
             detail="Priority cannot be null"
         )
 
-    if task.completed and task.completed_at is None:
-        task.completed_at = datetime.now(timezone.utc)
-
-    elif not task.completed:
-        task.completed_at = None
-
+    # Apply updates
     for field, value in update_data.items():
         setattr(task, field, value)
+
+    # Update completion timestamp
+    if task.completed:
+        if task.completed_at is None:
+            task.completed_at = datetime.now(timezone.utc)
+    else:
+        task.completed_at = None
 
     db.commit()
     db.refresh(task)
