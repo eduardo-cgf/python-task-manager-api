@@ -4,7 +4,7 @@ from datetime import datetime, timezone, date
 from .database import get_db
 from . import models, schemas
 from sqlalchemy import or_
-from .security import hash_password, verify_password
+from .security import hash_password, verify_password, create_access_token
 
 app = FastAPI(
     title="Task Manager API",
@@ -174,13 +174,12 @@ def login(
             detail="Invalid email or password"
         )
 
+    # Generate JWT
+    access_token = create_access_token(user.id)
+
     return {
-        "message": "Login successful",
-        "user": {
-            "id": user.id,
-            "name": user.name,
-            "email": user.email
-        }
+        "access_token": access_token,
+        "token_type": "bearer"
     }
 
 @app.post("/tasks", response_model=schemas.TaskResponse, status_code=201)
