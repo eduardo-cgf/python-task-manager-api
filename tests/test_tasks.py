@@ -107,3 +107,84 @@ def test_delete_task(client):
     get_response = client.get(f"/tasks/{task_id}")
 
     assert get_response.status_code == 404
+
+# ---- Tests for edge cases and error handling ---- #
+
+# Test GET for a non-existent task
+def test_get_nonexistent_task(client):
+    response = client.get("/tasks/99999")
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Task not found"
+
+# Test PUT for a non-existent task
+def test_update_nonexistent_task(client):
+    response = client.put(
+        "/tasks/99999",
+        json={
+            "title": "Updated title"
+        }
+    )
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Task not found"
+
+# Test DELETE for a non-existent task
+def test_delete_nonexistent_task(client):
+    response = client.delete("/tasks/99999")
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Task not found"
+
+# Test creating a task without a title
+def test_create_task_without_title(client):
+    response = client.post(
+        "/tasks",
+        json={
+            "description": "Task without title",
+            "category": "Studies",
+            "priority": "high"
+        }
+    )
+
+    assert response.status_code == 422
+
+# Test updating a task with a null title
+def test_update_task_with_null_title(client):
+    create_response = client.post(
+        "/tasks",
+        json={
+            "title": "Original title"
+        }
+    )
+
+    task_id = create_response.json()["id"]
+
+    response = client.put(
+        f"/tasks/{task_id}",
+        json={
+            "title": None
+        }
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == "Title cannot be null"
+
+# Test updating a task without providing any fields
+def test_update_task_without_fields(client):
+    create_response = client.post(
+        "/tasks",
+        json={
+            "title": "Task without updates"
+        }
+    )
+
+    task_id = create_response.json()["id"]
+
+    response = client.put(
+        f"/tasks/{task_id}",
+        json={}
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "No fields provided for update"
