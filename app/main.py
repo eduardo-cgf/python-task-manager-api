@@ -4,7 +4,7 @@ from datetime import datetime, timezone, date
 from .database import get_db
 from . import models, schemas
 from sqlalchemy import or_
-from .security import hash_password
+from .security import hash_password, verify_password
 
 app = FastAPI(
     title="Task Manager API",
@@ -144,6 +144,44 @@ def create_user(
     db.refresh(new_user)
 
     return new_user
+
+@app.post("/login")
+def login(
+    user_data: schemas.UserLogin,
+    db: Session = Depends(get_db)
+):
+    # Search for the user by email
+    user = db.query(models.User).filter(
+        models.User.email == user_data.email
+    ).first()
+
+    # Check if the user exists
+    if user is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid email or password"
+        )
+
+    # Verify the password
+    password_is_valid = verify_password(
+        user_data.password,
+        user.hashed_password
+    )
+
+    if not password_is_valid:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid email or password"
+        )
+
+    return {
+        "message": "Login successful",
+        "user": {
+            "id": user.id,
+            "name": user.name,
+            "email": user.email
+        }
+    }
 
 @app.post("/tasks", response_model=schemas.TaskResponse, status_code=201)
 def create_task(task: schemas.TaskCreate, db: Session = Depends(get_db)):
