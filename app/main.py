@@ -34,18 +34,20 @@ def health_check():
 
 @app.get("/tasks", response_model=list[schemas.TaskResponse])
 def get_tasks(
-
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
     search: str | None = None,
-    priority: schemas.TaskPriority | None = None,
+    priority: str | None = None,
     completed: bool | None = None,
     due_date_from: date | None = None,
     due_date_to: date | None = None,
-    skip: int = Query(default=0, ge=0),
-    limit: int = Query(default=10, ge=1, le=100),
-    db: Session = Depends(get_db),
+    skip: int = 0,
+    limit: int = 10
 ):
-
-    query = db.query(models.Task)
+    
+    query = db.query(models.Task).filter(
+        models.Task.user_id == current_user.id
+    )
 
     # Search filter for title and description
     if search:
@@ -105,10 +107,11 @@ def get_tasks(
     return tasks
 
 @app.get("/tasks/{task_id}", response_model=schemas.TaskResponse)
-def get_task(task_id: int, db: Session = Depends(get_db)):
+def get_task(task_id: int, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
 
     task = db.query(models.Task).filter(
-        models.Task.id == task_id
+        models.Task.id == task_id,
+        models.Task.user_id == current_user.id
     ).first()
 
     if task is None:
@@ -190,7 +193,7 @@ def login(
     }
 
 @app.post("/tasks", response_model=schemas.TaskResponse, status_code=201)
-def create_task(task: schemas.TaskCreate, db: Session = Depends(get_db)):
+def create_task(task: schemas.TaskCreate, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
 
     new_task = models.Task(
         title=task.title,
@@ -198,6 +201,7 @@ def create_task(task: schemas.TaskCreate, db: Session = Depends(get_db)):
         category=task.category,
         priority=task.priority,
         due_date=task.due_date,
+        user_id=current_user.id,
     )
 
     db.add(new_task)
@@ -210,10 +214,13 @@ def create_task(task: schemas.TaskCreate, db: Session = Depends(get_db)):
 def update_task(
     task_id: int,
     task_data: schemas.TaskUpdate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user)
 ):
+
     task = db.query(models.Task).filter(
-        models.Task.id == task_id
+        models.Task.id == task_id,
+        models.Task.user_id == current_user.id
     ).first()
 
     if task is None:
@@ -266,10 +273,11 @@ def update_task(
     return task
 
 @app.delete("/tasks/{task_id}")
-def delete_task(task_id: int, db: Session = Depends(get_db)):
+def delete_task(task_id: int, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
 
     task = db.query(models.Task).filter(
-        models.Task.id == task_id
+        models.Task.id == task_id,
+        models.Task.user_id == current_user.id
     ).first()
 
     if task is None:
