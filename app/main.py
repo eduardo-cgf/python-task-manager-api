@@ -1,11 +1,10 @@
 from fastapi import Depends, FastAPI, HTTPException, Query
 from sqlalchemy.orm import Session
 from datetime import datetime, timezone, date
-from .database import Base, engine, get_db
+from .database import get_db
 from . import models, schemas
 from sqlalchemy import or_
-
-Base.metadata.create_all(bind=engine)
+from .security import hash_password
 
 app = FastAPI(
     title="Task Manager API",
@@ -113,6 +112,38 @@ def get_task(task_id: int, db: Session = Depends(get_db)):
 
     return task
 
+
+@app.post("/users", response_model=schemas.UserResponse, status_code=201)
+def create_user(
+    user: schemas.UserCreate,
+    db: Session = Depends(get_db)
+):
+    # Check if the email is already registered
+    existing_user = db.query(models.User).filter(
+        models.User.email == user.email
+    ).first()
+
+    if existing_user:
+        raise HTTPException(
+            status_code=409,
+            detail="Email already registered"
+        )
+
+    # Hash the password
+    hashed_password = hash_password(user.password)
+
+    # Create the user
+    new_user = models.User(
+        name=user.name,
+        email=user.email,
+        hashed_password=hashed_password
+    )
+
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+
+    return new_user
 
 @app.post("/tasks", response_model=schemas.TaskResponse, status_code=201)
 def create_task(task: schemas.TaskCreate, db: Session = Depends(get_db)):
