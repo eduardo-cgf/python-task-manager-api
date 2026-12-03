@@ -1,3 +1,8 @@
+from app import models
+
+# ---- Normal test cases for CRUD operations ---- #
+
+# Test creating a task
 def test_create_task(client):
     response = client.post(
         "/tasks",
@@ -23,12 +28,14 @@ def test_create_task(client):
     assert data["due_date"] == "2026-12-10"
     assert "id" in data
 
+# Test getting all tasks
 def test_get_tasks(client):
     response = client.get("/tasks")
 
     assert response.status_code == 200
     assert response.json() == []
 
+# Test getting a task by ID
 def test_get_task_by_id(client):
     create_response = client.post(
         "/tasks",
@@ -48,6 +55,7 @@ def test_get_task_by_id(client):
     assert response.json()["id"] == task_id
     assert response.json()["title"] == "Task for GET test"
 
+# Test updating a task
 def test_update_task(client):
     # Create a task
     create_response = client.post(
@@ -84,6 +92,7 @@ def test_update_task(client):
     assert data["description"] == "Original description"
     assert data["completed"] is False
 
+# Test deleting a task
 def test_delete_task(client):
     # Create a task
     create_response = client.post(
@@ -188,3 +197,89 @@ def test_update_task_without_fields(client):
 
     assert response.status_code == 400
     assert response.json()["detail"] == "No fields provided for update"
+
+# ---- Tests for other users' tasks ---- #
+
+# Test that a user cannot view another user's task
+def test_user_cannot_view_another_users_task(
+    client, db_session, other_user
+):
+    task = models.Task(
+        title="Private task",
+        description="This task belongs to another user",
+        user_id=other_user.id
+    )
+
+    db_session.add(task)
+    db_session.commit()
+    db_session.refresh(task)
+
+    response = client.get(f"/tasks/{task.id}")
+
+    assert response.status_code == 404
+
+# Test that a user cannot update another user's task
+def test_user_cannot_update_another_users_task(
+    client, db_session, other_user
+):
+    task = models.Task(
+        title="Original title",
+        user_id=other_user.id
+    )
+
+    db_session.add(task)
+    db_session.commit()
+    db_session.refresh(task)
+
+    response = client.put(
+        f"/tasks/{task.id}",
+        json={"title": "Modified title"}
+    )
+
+    assert response.status_code == 404
+
+    db_session.refresh(task)
+    assert task.title == "Original title"
+
+# Test that a user cannot delete another user's task
+def test_user_cannot_delete_another_users_task(
+    client, db_session, other_user
+):
+    task = models.Task(
+        title="Task to protect",
+        user_id=other_user.id
+    )
+
+    db_session.add(task)
+    db_session.commit()
+    db_session.refresh(task)
+
+    response = client.delete(f"/tasks/{task.id}")
+
+    assert response.status_code == 404
+
+    existing_task = db_session.query(models.Task).filter(
+        models.Task.id == task.id
+    ).first()
+
+    assert existing_task is not None
+
+# Test that a user cannot list another user's tasks
+def test_user_cannot_list_another_users_tasks(
+    client, db_session, other_user
+):
+    task = models.Task(
+        title="Another user's task",
+        user_id=other_user.id
+    )
+
+    db_session.add(task)
+    db_session.commit()
+
+    response = client.get("/tasks")
+
+    assert response.status_code == 200
+
+    tasks = response.json()
+
+    assert len(tasks) == 0

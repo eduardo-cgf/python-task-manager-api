@@ -9,7 +9,7 @@ from sqlalchemy.orm import sessionmaker
 from app.database import Base, get_db
 from app import models
 from app.main import app
-
+from app.dependencies import get_current_user
 
 load_dotenv()
 
@@ -44,13 +44,45 @@ def db_session():
         db.close()
         Base.metadata.drop_all(bind=test_engine)
 
+@pytest.fixture
+def test_user(db_session):
+    user = models.User(
+        name="Test User",
+        email="test@example.com",
+        hashed_password="password-hash-for-testing"
+    )
+
+    db_session.add(user)
+    db_session.commit()
+    db_session.refresh(user)
+
+    return user
 
 @pytest.fixture
-def client(db_session):
+def other_user(db_session):
+    user = models.User(
+        name="Other User",
+        email="other@example.com",
+        hashed_password="another-password-hash"
+    )
+
+    db_session.add(user)
+    db_session.commit()
+    db_session.refresh(user)
+
+    return user
+
+
+@pytest.fixture
+def client(db_session, test_user):
     def override_get_db():
         yield db_session
 
+    def override_get_current_user():
+        return test_user
+
     app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_current_user] = override_get_current_user
 
     with TestClient(app) as test_client:
         yield test_client
