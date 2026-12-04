@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { API_URL } from "../services/api";
 import "../App.css";
 
 function Register() {
@@ -6,14 +7,55 @@ function Register() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  function handleRegister(event: React.FormEvent<HTMLFormElement>) {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  async function handleRegister(
+    event: React.FormEvent<HTMLFormElement>
+  ) {
     event.preventDefault();
 
-    console.log("Nome:", name);
-    console.log("E-mail:", email);
-    console.log("Senha preenchida:", password.length > 0);
+    setError("");
+    setSuccess("");
+    setLoading(true);
 
-    // Futuramente conectaremos ao endpoint de cadastro.
+    try {
+      const response = await fetch(`${API_URL}/users`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name,
+          email,
+          password,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.detail || "Não foi possível criar sua conta."
+        );
+      }
+
+      setSuccess(`Conta criada com sucesso! Bem-vindo, ${data.name}.`);
+
+      setName("");
+      setEmail("");
+      setPassword("");
+
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError("Não foi possível conectar ao servidor.");
+      }
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -71,8 +113,24 @@ function Register() {
               />
             </div>
 
-            <button type="submit" className="login-button">
-              Criar minha conta
+            {error && (
+              <p className="form-message error" role="alert">
+                {error}
+              </p>
+            )}
+
+            {success && (
+              <p className="form-message success" role="status">
+                {success}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              className="login-button"
+              disabled={loading}
+            >
+              {loading ? "Criando conta..." : "Criar minha conta"}
             </button>
           </form>
 

@@ -6,11 +6,20 @@ from . import models, schemas
 from sqlalchemy import or_
 from .security import hash_password, verify_password, create_access_token
 from .dependencies import get_current_user
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(
     title="Task Manager API",
     description="An API for managing tasks, allowing users to create, read, update, and delete tasks, created with the purpose of learning FastAPI and SQLAlchemy.",
     version="0.1.0",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 @app.get("/users/me", response_model=schemas.UserResponse)
