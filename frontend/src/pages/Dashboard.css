@@ -156,3 +156,148 @@
     align-items: flex-start;
   }
 }
+
+.dashboard-create-section {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 40px;
+}
+
+.dashboard-create-section h2 {
+  margin: 0 0 22px;
+  color: #172554;
+}
+
+.task-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.task-form .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.task-form label {
+  color: #374151;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.task-form input,
+.task-form select,
+.task-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.task-form textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.task-form .form-message,
+.task-form button {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 600px) {
+  .task-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+.task-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.task-edit-form h3 {
+  color: #172554;
+  margin: 0;
+}
+
+.task-edit-form .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.task-edit-form label {
+  color: #374151;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.task-edit-form input:not([type="checkbox"]),
+.task-edit-form select,
+.task-edit-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.task-edit-form textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.task-completed-control {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.task-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.task-action-button {
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.task-action-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.task-action-button.edit,
+.task-action-button.save {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.task-action-button.delete {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.task-action-button.cancel {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.task-main-info {
+  min-width: 0;
+  flex: 1;
+}
