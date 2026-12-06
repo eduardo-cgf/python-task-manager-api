@@ -1,17 +1,64 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { API_URL } from "../services/api";
 import "../App.css";
 
-function App() {
+function Login() {
+  const navigate = useNavigate();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  function handleLogin(event: React.FormEvent<HTMLFormElement>) {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  async function handleLogin(
+    event: React.FormEvent<HTMLFormElement>
+  ) {
     event.preventDefault();
 
-    console.log("E-mail:", email);
-    console.log("Senha preenchida:", password.length > 0);
+    setError("");
+    setLoading(true);
 
-    // Futuramente vamos conectar este formulário à API.
+    try {
+      const response = await fetch(`${API_URL}/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email,
+          password,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          typeof data.detail === "string"
+            ? data.detail
+            : "E-mail ou senha incorretos."
+        );
+      }
+
+      if (!data.access_token) {
+        throw new Error("O servidor não retornou um token válido.");
+      }
+
+      sessionStorage.setItem("access_token", data.access_token);
+
+      navigate("/dashboard");
+
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError("Não foi possível conectar ao servidor.");
+      }
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -57,13 +104,24 @@ function App() {
               />
             </div>
 
-            <button type="submit" className="login-button">
-              Entrar na minha conta
+            {error && (
+              <p className="form-message error" role="alert">
+                {error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              className="login-button"
+              disabled={loading}
+            >
+              {loading ? "Entrando..." : "Entrar na minha conta"}
             </button>
           </form>
 
           <p className="register-link">
-            Ainda não tem uma conta? <a href="/register">Criar conta</a>
+            Ainda não tem uma conta?{" "}
+            <a href="/register">Criar conta</a>
           </p>
         </div>
 
@@ -113,4 +171,4 @@ function App() {
   );
 }
 
-export default App;
+export default Login;
