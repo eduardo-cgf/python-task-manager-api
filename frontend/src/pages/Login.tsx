@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { API_URL } from "../services/api";
 import "../App.css";
+import "./auth/index.css";
 
 function Login() {
   const navigate = useNavigate();

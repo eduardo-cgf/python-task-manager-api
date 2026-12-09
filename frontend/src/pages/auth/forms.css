@@ -1,0 +1,98 @@
+/* ========================================
+   AUTH - FORMULÁRIOS
+======================================== */
+
+.login-page .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 22px;
+}
+
+.login-page .form-group label {
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.login-page .form-group input {
+  width: 100%;
+  padding: 15px;
+  border: 1px solid #dbe2ea;
+  border-radius: var(--auth-radius-md);
+  outline: none;
+  font-size: 14px;
+  transition: border 0.2s, box-shadow 0.2s;
+}
+
+.login-page .form-group input:focus {
+  border-color: var(--auth-primary);
+  box-shadow: var(--auth-shadow-focus);
+}
+
+/* ========================================
+   BOTÃO PRINCIPAL
+======================================== */
+
+.login-page .login-button {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: var(--auth-radius-md);
+  background: var(--auth-primary);
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.login-page .login-button:hover {
+  background: var(--auth-primary-dark);
+}
+
+.login-page .login-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   LINKS
+======================================== */
+
+.login-page .register-link {
+  margin-top: 26px;
+  text-align: center;
+  color: var(--auth-muted);
+  font-size: 14px;
+}
+
+.login-page .register-link a {
+  color: var(--auth-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* ========================================
+   MENSAGENS
+======================================== */
+
+.login-page .form-message {
+  padding: 12px;
+  margin-bottom: 18px;
+  border-radius: var(--auth-radius-sm);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.login-page .form-message.error {
+  color: var(--auth-danger);
+  background: var(--auth-danger-background);
+  border: 1px solid var(--auth-danger-border);
+}
+
+.login-page .form-message.success {
+  color: var(--auth-success);
+  background: var(--auth-success-background);
+  border: 1px solid var(--auth-success-border);
+}

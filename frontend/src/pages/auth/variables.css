@@ -1,0 +1,39 @@
+/* ========================================
+   AUTH - VARIÁVEIS
+======================================== */
+
+:root {
+  /* Cores principais */
+  --auth-primary: #3456df;
+  --auth-primary-dark: #2445b5;
+  --auth-dark: #172554;
+
+  /* Superfícies */
+  --auth-background: #ffffff;
+  --auth-surface: #f4f7fc;
+
+  /* Textos */
+  --auth-text: #1e293b;
+  --auth-muted: #64748b;
+  --auth-placeholder: #94a3b8;
+
+  /* Bordas */
+  --auth-border: #e5eaf2;
+
+  /* Estados */
+  --auth-success: #166534;
+  --auth-success-background: #dcfce7;
+  --auth-success-border: #bbf7d0;
+
+  --auth-danger: #b91c1c;
+  --auth-danger-background: #fee2e2;
+  --auth-danger-border: #fecaca;
+
+  /* Bordas arredondadas */
+  --auth-radius-sm: 8px;
+  --auth-radius-md: 9px;
+  --auth-radius-lg: 15px;
+
+  /* Sombras */
+  --auth-shadow-focus: 0 0 0 3px rgba(52, 86, 223, 0.1);
+}

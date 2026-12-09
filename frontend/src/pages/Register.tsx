@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { API_URL } from "../services/api";
 import "../App.css";
+import "./auth/index.css";
 
 function Register() {
   const [name, setName] = useState("");

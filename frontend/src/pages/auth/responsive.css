@@ -1,0 +1,28 @@
+/* ========================================
+   AUTH - RESPONSIVIDADE
+======================================== */
+
+@media (max-width: 850px) {
+  .login-page {
+    grid-template-columns: 1fr;
+  }
+
+  .login-page .visual-panel {
+    display: none;
+  }
+
+  .login-page .login-panel {
+    min-height: 100vh;
+    padding: 30px 7%;
+  }
+
+  .login-page .login-content {
+    margin: 65px auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-page .login-content h1 {
+    font-size: 29px;
+  }
+}
