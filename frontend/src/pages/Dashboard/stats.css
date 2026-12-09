@@ -1,0 +1,74 @@
+/* ========================================
+   INDICADORES - IDENTIDADE VISUAL
+======================================== */
+
+.stat-card {
+  gap: 15px;
+  overflow: hidden;
+  padding: 22px;
+}
+
+.stat-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.stat-card-heading span:first-child {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.stat-card-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.stat-card-indicator {
+  width: 100%;
+  height: 4px;
+  border-radius: 10px;
+}
+
+.stat-card--total .stat-card-icon {
+  background: #e8eeff;
+  color: #3456df;
+}
+
+.stat-card--total .stat-card-indicator {
+  background: #3456df;
+}
+
+.stat-card--completed .stat-card-icon {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.stat-card--completed .stat-card-indicator {
+  background: #16a34a;
+}
+
+.stat-card--pending .stat-card-icon {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.stat-card--pending .stat-card-indicator {
+  background: #d97706;
+}
+
+.stat-card--priority .stat-card-icon {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.stat-card--priority .stat-card-indicator {
+  background: #dc2626;
+}

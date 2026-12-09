@@ -1,0 +1,14 @@
+/* Configurações compartilhadas */
+@import "./variables.css";
+
+/* Estrutura geral */
+@import "./layout.css";
+@import "./sidebar.css";
+
+/* Componentes */
+@import "./stats.css";
+@import "./forms.css";
+@import "./tasks.css";
+
+/* Responsividade */
+@import "./responsive.css";

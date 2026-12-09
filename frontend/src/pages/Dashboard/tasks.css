@@ -1,0 +1,261 @@
+/* =========================================
+   POLIMENTO VISUAL DOS CARDS DE TAREFAS
+========================================= */
+
+.dashboard-task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dashboard-task {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px 24px;
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #e8edf5;
+  border-radius: 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dashboard-task:hover {
+  border-color: #cbd7f5;
+  box-shadow: 0 5px 18px rgba(23, 37, 84, 0.06);
+}
+
+/* Informações principais */
+
+.task-main-info {
+  min-width: 0;
+}
+
+.task-main-info h3 {
+  margin: 0 0 8px;
+  color: #172554;
+  font-size: 16px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.task-main-info p {
+  margin: 0 0 12px;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.task-category {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  color: #3456df;
+  background: #eef2ff;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Status, prioridade e prazo */
+
+.task-information {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.task-status,
+.task-priority,
+.task-due-date {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.task-status.completed {
+  color: #15803d;
+  background: #dcfce7;
+}
+
+.task-status.pending {
+  color: #b45309;
+  background: #fef3c7;
+}
+
+.task-priority.low {
+  color: #475569;
+  background: #f1f5f9;
+}
+
+.task-priority.medium {
+  color: #b45309;
+  background: #fef3c7;
+}
+
+.task-priority.high {
+  color: #dc2626;
+  background: #fee2e2;
+}
+
+.task-due-date {
+  color: #475569;
+  background: #f1f5f9;
+}
+
+/* Botões de ação */
+
+.dashboard-task > .task-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid #eef2f7;
+}
+
+.task-actions .task-action-button {
+  min-height: 36px;
+  padding: 0 14px;
+  color: #3456df;
+  background: #eef2ff;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.task-actions .task-action-button:hover:not(:disabled) {
+  background: #dfe7ff;
+  transform: translateY(-1px);
+}
+
+.task-actions .task-action-button.delete {
+  color: #dc2626;
+  background: #fff1f2;
+}
+
+.task-actions .task-action-button.delete:hover:not(:disabled) {
+  background: #ffe4e6;
+}
+
+.task-actions .task-action-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Formulário de edição dentro dos cards */
+
+.task-edit-form {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.task-edit-form .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.task-edit-form label {
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.task-edit-form input,
+.task-edit-form select,
+.task-edit-form textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  color: #172554;
+  background: #f8faff;
+  border: 1px solid #dce4f0;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.task-edit-form input:focus,
+.task-edit-form select:focus,
+.task-edit-form textarea:focus {
+  border-color: #3456df;
+  box-shadow: 0 0 0 3px rgba(52, 86, 223, 0.12);
+}
+
+.task-edit-form textarea {
+  min-height: 85px;
+  resize: vertical;
+}
+
+.task-completed-control {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #475569;
+  font-size: 13px;
+}
+
+.task-completed-control input {
+  width: 16px;
+  height: 16px;
+  accent-color: #3456df;
+}
+
+.task-edit-form .task-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* Responsividade */
+
+@media (max-width: 700px) {
+  .dashboard-task {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+
+  .task-information {
+    justify-content: flex-start;
+  }
+
+  .dashboard-task > .task-actions {
+    grid-column: 1;
+  }
+}
+
+@media (max-width: 500px) {
+  .task-edit-form {
+    grid-template-columns: 1fr;
+  }
+
+  .task-completed-control,
+  .task-edit-form .task-actions {
+    grid-column: 1;
+  }
+
+  .dashboard-task > .task-actions,
+  .task-edit-form .task-actions {
+    flex-direction: column;
+  }
+
+  .task-actions .task-action-button {
+    width: 100%;
+  }
+}

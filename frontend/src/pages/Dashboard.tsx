@@ -18,18 +18,7 @@ import type { Task } from "../types/task";
 import "../App.css";
 import "./Dashboard.css";
 
-/* Configurações compartilhadas */
-import "./Dashboard/variables.css";
-
-/* Componentes */
-import "./Dashboard/layout.css";
-import "./Dashboard/sidebar.css";
-import "./Dashboard/stats.css";
-import "./Dashboard/forms.css";
-import "./Dashboard/tasks.css";
-
-/* Responsividade */
-import "./Dashboard/responsive.css";
+import "./Dashboard/index.css";
 
 type Priority = "low" | "medium" | "high";
 type StatusFilter = "all" | "pending" | "completed";

@@ -1,0 +1,255 @@
+/* ========================================
+   FORMULÁRIO DE CRIAÇÃO
+======================================== */
+
+.dashboard-create-section {
+  margin-bottom: 30px;
+  padding: 30px;
+  background: #ffffff;
+  border: 1px solid #e5eaf2;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px rgba(15, 23, 42, 0.035);
+}
+
+.dashboard-create-section h2 {
+  margin: 0 0 24px;
+  color: #172554;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.task-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.task-form .form-group,
+.task-edit-form .form-group,
+.task-filters-form .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.task-form label,
+.task-edit-form label,
+.task-filters-form label {
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.task-form input,
+.task-form select,
+.task-form textarea,
+.task-edit-form input:not([type="checkbox"]),
+.task-edit-form select,
+.task-edit-form textarea,
+.task-filters-form input,
+.task-filters-form select {
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 13px;
+  border: 1px solid #dbe2ed;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #334155;
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.task-form textarea,
+.task-edit-form textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.task-form input:focus,
+.task-form select:focus,
+.task-form textarea:focus,
+.task-edit-form input:focus,
+.task-edit-form select:focus,
+.task-edit-form textarea:focus,
+.task-filters-form input:focus,
+.task-filters-form select:focus {
+  border-color: #5575ed;
+  box-shadow: 0 0 0 3px rgba(85, 117, 237, 0.12);
+}
+
+.task-form .form-message,
+.task-form button {
+  grid-column: 1 / -1;
+}
+
+.task-form .login-button {
+  min-height: 46px;
+  border: none;
+  border-radius: 9px;
+  background: #3456df;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.task-form .login-button:hover {
+  background: #2847c7;
+  transform: translateY(-1px);
+}
+
+.task-form .login-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* =========================================
+   POLIMENTO VISUAL DOS FILTROS
+========================================= */
+
+.task-filters-form {
+  display: grid;
+  grid-template-columns: minmax(220px, 2fr) repeat(2, minmax(130px, 1fr));
+  gap: 18px;
+  align-items: end;
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #e8edf5;
+  border-radius: 16px;
+}
+
+.task-filters-form .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.task-filters-form label {
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.task-filters-form input,
+.task-filters-form select {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  color: #172554;
+  background: #f8faff;
+  border: 1px solid #dce4f0;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.task-filters-form input:focus,
+.task-filters-form select:focus {
+  border-color: #3456df;
+  box-shadow: 0 0 0 3px rgba(52, 86, 223, 0.12);
+}
+
+.task-filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
+.task-filter-actions .task-action-button {
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.task-filter-actions .task-action-button:hover {
+  transform: translateY(-1px);
+}
+
+/* Responsividade dos filtros */
+@media (max-width: 900px) {
+  .task-filters-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .task-search-field {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .task-filters-form {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+
+  .task-search-field {
+    grid-column: auto;
+  }
+
+  .task-filter-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .task-filter-actions .task-action-button {
+    width: 100%;
+  }
+}
+
+/* ========================================
+   EDIÇÃO DE TAREFAS
+======================================== */
+
+.task-edit-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+}
+
+.task-edit-form h3 {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #172554;
+  font-size: 18px;
+}
+
+.task-edit-form .task-completed-control,
+.task-edit-form .task-actions,
+.task-edit-form .form-message {
+  grid-column: 1 / -1;
+}
+
+.task-completed-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.task-completed-control input {
+  width: 17px;
+  height: 17px;
+  accent-color: #3456df;
+}
+
+.task-edit-form .task-actions {
+  margin-top: 5px;
+}

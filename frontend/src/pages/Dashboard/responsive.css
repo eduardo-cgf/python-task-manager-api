@@ -1,0 +1,143 @@
+/* ========================================
+   RESPONSIVIDADE GERAL
+======================================== */
+
+@media (max-width: 1000px) {
+  .task-filters-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .task-search-field,
+  .task-filter-actions {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 750px) {
+  .dashboard-content {
+    width: min(100% - 32px, 600px);
+    padding-top: 30px;
+  }
+
+  .dashboard-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .stat-card {
+    padding: 18px;
+  }
+
+  .dashboard-task {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .task-information {
+    align-items: flex-start;
+  }
+
+  .task-actions {
+    width: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  .dashboard-header {
+    min-height: 66px;
+    padding: 12px 18px;
+  }
+
+  .dashboard-header .brand {
+    font-size: 16px;
+  }
+
+  .brand-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .dashboard-content {
+    width: calc(100% - 28px);
+    padding: 25px 0 45px;
+  }
+
+  .dashboard-welcome h1 {
+    font-size: 25px;
+  }
+
+  .dashboard-create-section {
+    padding: 20px;
+  }
+
+  .task-form,
+  .task-edit-form,
+  .task-filters-form {
+    grid-template-columns: 1fr;
+  }
+
+  .task-form .form-message,
+  .task-form button,
+  .task-edit-form h3,
+  .task-edit-form .task-completed-control,
+  .task-edit-form .task-actions,
+  .task-edit-form .form-message,
+  .task-search-field,
+  .task-filter-actions {
+    grid-column: auto;
+  }
+
+  .dashboard-stats {
+    gap: 10px;
+  }
+
+  .stat-card {
+    gap: 9px;
+    padding: 15px;
+  }
+
+  .stat-card span {
+    font-size: 11px;
+  }
+
+  .stat-card strong {
+    font-size: 25px;
+  }
+
+  .task-filters-form {
+    padding: 17px;
+  }
+
+  .task-filter-actions {
+    flex-direction: column;
+  }
+
+  .task-filter-actions button,
+  .task-pagination button {
+    width: 100%;
+  }
+
+  .dashboard-task {
+    padding: 19px;
+  }
+
+  .task-pagination {
+    gap: 10px;
+  }
+}
+
+@media (max-width: 450px) {
+  .task-pagination {
+    gap: 10px;
+    padding: 14px 8px;
+  }
+
+  .task-page-button {
+    padding: 0 10px;
+    font-size: 11px;
+  }
+
+  .task-page-indicator {
+    font-size: 12px;
+  }
+}
