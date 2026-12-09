@@ -90,15 +90,3 @@
   font-weight: 750;
   letter-spacing: -0.8px;
 }
-
-/* ========================================
-   SEÇÃO DE TAREFAS
-======================================== */
-
-.dashboard-task-section h2 {
-  margin: 0 0 20px;
-  color: #172554;
-  font-size: 21px;
-  font-weight: 700;
-  letter-spacing: -0.4px;
-}
