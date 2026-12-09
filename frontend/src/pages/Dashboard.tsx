@@ -6,6 +6,10 @@ import {
   AlertCircle,
   ChevronLeft,
   ChevronRight,
+  LayoutDashboard,
+  LogOut,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 import type { FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
@@ -50,6 +54,9 @@ function getErrorMessage(data: unknown, fallback: string): string {
 
 function Dashboard() {
   const navigate = useNavigate();
+
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
@@ -182,6 +189,36 @@ function Dashboard() {
     sessionStorage.removeItem("access_token");
     navigate("/", { replace: true });
   }
+
+  function handleSidebarNavigation(status: StatusFilter) {
+  const nextFilters = {
+    ...appliedFilters,
+    status,
+  };
+
+  setFilterDraft(nextFilters);
+  setAppliedFilters(nextFilters);
+  setPage(1);
+  setMobileSidebarOpen(false);
+
+  document
+    .getElementById("dashboard-task-section")
+    ?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function handleOverviewNavigation() {
+  const nextFilters = { ...EMPTY_FILTERS };
+
+  setFilterDraft(nextFilters);
+  setAppliedFilters(nextFilters);
+  setPage(1);
+  setMobileSidebarOpen(false);
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth",
+  });
+}
 
   function handleApplyFilters(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -407,16 +444,137 @@ function Dashboard() {
   }
 
   return (
-    <main className="dashboard-page">
-      <header className="dashboard-header">
-        <div className="brand">
+    <main
+    className={`dashboard-page ${
+      sidebarCollapsed ? "sidebar-collapsed" : ""
+    }`}
+  >
+    {mobileSidebarOpen && (
+      <button
+        type="button"
+        className="sidebar-overlay"
+        onClick={() => setMobileSidebarOpen(false)}
+        aria-label="Fechar menu"
+      />
+    )}
+
+    <aside
+      className={`dashboard-sidebar ${
+        sidebarCollapsed ? "collapsed" : ""
+      } ${mobileSidebarOpen ? "mobile-open" : ""}`}
+    >
+      <div className="sidebar-top">
+        <div className="sidebar-brand">
           <div className="brand-icon">✓</div>
           <span>Task Manager</span>
         </div>
 
-        <button className="logout-button" onClick={handleLogout}>
-          Sair
+        <button
+          type="button"
+          className="sidebar-collapse-button"
+          onClick={() => setSidebarCollapsed((current) => !current)}
+          aria-label={
+            sidebarCollapsed ? "Expandir menu" : "Recolher menu"
+          }
+          title={sidebarCollapsed ? "Expandir menu" : "Recolher menu"}
+        >
+          {sidebarCollapsed ? (
+            <PanelLeftOpen size={20} />
+          ) : (
+            <PanelLeftClose size={20} />
+          )}
         </button>
+      </div>
+
+      <nav className="sidebar-navigation" aria-label="Navegação principal">
+        <span className="sidebar-section-label">MENU</span>
+
+        <button
+          type="button"
+          className="sidebar-nav-item"
+          onClick={handleOverviewNavigation}
+          title="Visão geral"
+        >
+          <LayoutDashboard size={20} />
+          <span>Visão geral</span>
+        </button>
+
+        <span className="sidebar-section-label">TAREFAS</span>
+
+        <button
+          type="button"
+          className={`sidebar-nav-item ${
+            appliedFilters.status === "all" ? "active" : ""
+          }`}
+          onClick={() => handleSidebarNavigation("all")}
+          title="Todas as tarefas"
+        >
+          <ListTodo size={20} />
+          <span>Todas as tarefas</span>
+        </button>
+
+        <button
+          type="button"
+          className={`sidebar-nav-item ${
+            appliedFilters.status === "pending" ? "active" : ""
+          }`}
+          onClick={() => handleSidebarNavigation("pending")}
+          title="Pendentes"
+        >
+          <Clock3 size={20} />
+          <span>Pendentes</span>
+        </button>
+
+        <button
+          type="button"
+          className={`sidebar-nav-item ${
+            appliedFilters.status === "completed" ? "active" : ""
+          }`}
+          onClick={() => handleSidebarNavigation("completed")}
+          title="Concluídas"
+        >
+          <CheckCircle2 size={20} />
+          <span>Concluídas</span>
+        </button>
+      </nav>
+
+      <div className="sidebar-bottom">
+        <button
+          type="button"
+          className="sidebar-nav-item sidebar-logout"
+          onClick={handleLogout}
+          title="Sair"
+        >
+          <LogOut size={20} />
+          <span>Sair</span>
+        </button>
+      </div>
+    </aside>
+
+    <div className="dashboard-main">
+      <header className="dashboard-header">
+        <div className="dashboard-header-title">
+          <button
+          type="button"
+          className="mobile-menu-button"
+          onClick={() => {
+            setMobileSidebarOpen((current) => !current);
+            setSidebarCollapsed(false);
+          }}
+          aria-label={mobileSidebarOpen ? "Fechar menu" : "Abrir menu"}
+        >
+          {mobileSidebarOpen ? (
+            <PanelLeftClose size={21} />
+          ) : (
+            <PanelLeftOpen size={21} />
+          )}
+        </button>
+
+          <div>
+            <span className="dashboard-eyebrow">TASK MANAGER</span>
+            <h1>Visão geral</h1>
+          </div>
+        </div>
       </header>
 
       <section className="dashboard-content">
@@ -500,7 +658,7 @@ function Dashboard() {
 
         {!error && (
           <>
-            <section className="dashboard-stats">
+            <section className="dashboard-stats" id="dashboard-overview">
               <article className="stat-card stat-card--total">
                 <div className="stat-card-heading">
                   <span>Tarefas nesta página</span>
@@ -546,7 +704,10 @@ function Dashboard() {
               </article>
             </section>
 
-            <section className="dashboard-task-section">
+            <section
+              className="dashboard-task-section"
+              id="dashboard-task-section"
+            >
               <h2>Minhas tarefas</h2>
 
               <form
@@ -871,6 +1032,7 @@ function Dashboard() {
           </>
         )}
       </section>
+    </div>
     </main>
   );
 }
