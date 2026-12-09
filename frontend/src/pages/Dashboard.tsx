@@ -16,7 +16,6 @@ import { useNavigate } from "react-router-dom";
 import { API_URL } from "../services/api";
 import type { Task } from "../types/task";
 import "../App.css";
-import "./Dashboard.css";
 
 import "./Dashboard/index.css";
 

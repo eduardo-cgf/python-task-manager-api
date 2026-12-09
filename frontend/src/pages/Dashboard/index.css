@@ -9,6 +9,7 @@
 @import "./stats.css";
 @import "./forms.css";
 @import "./tasks.css";
+@import "./pagination.css";
 
 /* Responsividade */
 @import "./responsive.css";

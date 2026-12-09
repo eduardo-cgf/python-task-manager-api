@@ -1,0 +1,48 @@
+/* =========================================
+   PAGINAÇÃO
+========================================= */
+
+.task-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 26px;
+  padding: 18px;
+  background: #ffffff;
+  border: 1px solid #e8edf5;
+  border-radius: 12px;
+}
+
+.task-page-indicator {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.task-page-indicator strong {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 30px;
+  margin-left: 5px;
+  padding: 0 8px;
+  color: #3456df;
+  background: #eef2ff;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.task-page-button {
+  min-height: 38px;
+  padding: 0 15px;
+  color: #3456df;
+  background: #eef2ff;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}

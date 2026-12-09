@@ -253,3 +253,19 @@
 .task-edit-form .task-actions {
   margin-top: 5px;
 }
+
+/* ========================================
+   MENSAGENS
+======================================== */
+
+.form-message {
+  padding: 12px 15px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.form-message.error {
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}

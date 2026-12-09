@@ -6,6 +6,7 @@
   display: flex;
   min-height: 100vh;
   background: #f4f7fc;
+  color: #1e293b;
 }
 
 .dashboard-main {
