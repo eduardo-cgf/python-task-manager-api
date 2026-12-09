@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
@@ -7,18 +6,62 @@ import type { Task } from "../types/task";
 import "../App.css";
 import "./Dashboard.css";
 
+type Priority = "low" | "medium" | "high";
+type StatusFilter = "all" | "pending" | "completed";
+
+type TaskFilters = {
+  search: string;
+  priority: "" | Priority;
+  status: StatusFilter;
+  dueDateFrom: string;
+  dueDateTo: string;
+};
+
+const PAGE_SIZE = 10;
+
+const EMPTY_FILTERS: TaskFilters = {
+  search: "",
+  priority: "",
+  status: "all",
+  dueDateFrom: "",
+  dueDateTo: "",
+};
+
+function getErrorMessage(data: unknown, fallback: string): string {
+  if (
+    typeof data === "object" &&
+    data !== null &&
+    "detail" in data &&
+    typeof data.detail === "string"
+  ) {
+    return data.detail;
+  }
+
+  return fallback;
+}
+
 function Dashboard() {
   const navigate = useNavigate();
 
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  // Filtros digitados no formulário e filtros efetivamente aplicados.
+  const [filterDraft, setFilterDraft] = useState<TaskFilters>(EMPTY_FILTERS);
+  const [appliedFilters, setAppliedFilters] =
+    useState<TaskFilters>(EMPTY_FILTERS);
+
+  // Paginação feita no backend.
+  const [page, setPage] = useState(1);
+  const [hasNextPage, setHasNextPage] = useState(false);
 
   // Criação
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("");
-  const [priority, setPriority] = useState<"low" | "medium" | "high">("medium");
+  const [priority, setPriority] = useState<Priority>("medium");
   const [dueDate, setDueDate] = useState("");
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState("");
@@ -28,7 +71,7 @@ function Dashboard() {
   const [editTitle, setEditTitle] = useState("");
   const [editDescription, setEditDescription] = useState("");
   const [editCategory, setEditCategory] = useState("");
-  const [editPriority, setEditPriority] = useState<"low" | "medium" | "high">("medium");
+  const [editPriority, setEditPriority] = useState<Priority>("medium");
   const [editDueDate, setEditDueDate] = useState("");
   const [editCompleted, setEditCompleted] = useState(false);
 
@@ -38,6 +81,8 @@ function Dashboard() {
   const [actionError, setActionError] = useState("");
 
   useEffect(() => {
+    let cancelled = false;
+
     async function loadTasks() {
       const token = sessionStorage.getItem("access_token");
 
@@ -46,12 +91,46 @@ function Dashboard() {
         return;
       }
 
+      setLoading(true);
+      setError("");
+
       try {
-        const response = await fetch(`${API_URL}/tasks`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
+        const params = new URLSearchParams();
+
+        if (appliedFilters.search.trim()) {
+          params.set("search", appliedFilters.search.trim());
+        }
+
+        if (appliedFilters.priority) {
+          params.set("priority", appliedFilters.priority);
+        }
+
+        if (appliedFilters.status === "completed") {
+          params.set("completed", "true");
+        } else if (appliedFilters.status === "pending") {
+          params.set("completed", "false");
+        }
+
+        if (appliedFilters.dueDateFrom) {
+          params.set("due_date_from", appliedFilters.dueDateFrom);
+        }
+
+        if (appliedFilters.dueDateTo) {
+          params.set("due_date_to", appliedFilters.dueDateTo);
+        }
+
+        // Busca um item extra para saber se existe próxima página.
+        params.set("skip", String((page - 1) * PAGE_SIZE));
+        params.set("limit", String(PAGE_SIZE + 1));
+
+        const response = await fetch(
+          `${API_URL}/tasks?${params.toString()}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
 
         if (response.status === 401) {
           sessionStorage.removeItem("access_token");
@@ -64,24 +143,60 @@ function Dashboard() {
         }
 
         const data: Task[] = await response.json();
-        setTasks(data);
+
+        if (cancelled) return;
+
+        setHasNextPage(data.length > PAGE_SIZE);
+        setTasks(data.slice(0, PAGE_SIZE));
       } catch (err) {
+        if (cancelled) return;
+
         setError(
           err instanceof Error
             ? err.message
             : "Erro ao conectar com o servidor."
         );
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     }
 
     loadTasks();
-  }, [navigate]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [navigate, appliedFilters, page, refreshKey]);
 
   function handleLogout() {
     sessionStorage.removeItem("access_token");
     navigate("/", { replace: true });
+  }
+
+  function handleApplyFilters(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (
+      filterDraft.dueDateFrom &&
+      filterDraft.dueDateTo &&
+      filterDraft.dueDateFrom > filterDraft.dueDateTo
+    ) {
+      setError("A data inicial não pode ser posterior à data final.");
+      return;
+    }
+
+    setError("");
+    setPage(1);
+    setAppliedFilters({ ...filterDraft });
+  }
+
+  function handleClearFilters() {
+    setFilterDraft(EMPTY_FILTERS);
+    setAppliedFilters(EMPTY_FILTERS);
+    setPage(1);
+    setError("");
   }
 
   async function handleCreateTask(event: FormEvent<HTMLFormElement>) {
@@ -119,22 +234,21 @@ function Dashboard() {
         return;
       }
 
-      const data = await response.json();
+      const data: unknown = await response.json();
 
       if (!response.ok) {
         throw new Error(
-          typeof data.detail === "string"
-            ? data.detail
-            : "Não foi possível criar a tarefa."
+          getErrorMessage(data, "Não foi possível criar a tarefa.")
         );
       }
 
-      setTasks((current) => [...current, data]);
       setTitle("");
       setDescription("");
       setCategory("");
       setPriority("medium");
       setDueDate("");
+      setPage(1);
+      setRefreshKey((current) => current + 1);
     } catch (err) {
       setCreateError(
         err instanceof Error ? err.message : "Erro ao criar a tarefa."
@@ -198,21 +312,16 @@ function Dashboard() {
         return;
       }
 
-      const data = await response.json();
+      const data: unknown = await response.json();
 
       if (!response.ok) {
         throw new Error(
-          typeof data.detail === "string"
-            ? data.detail
-            : "Não foi possível atualizar a tarefa."
+          getErrorMessage(data, "Não foi possível atualizar a tarefa.")
         );
       }
 
-      setTasks((current) =>
-        current.map((task) => (task.id === editingTaskId ? data : task))
-      );
-
       setEditingTaskId(null);
+      setRefreshKey((current) => current + 1);
     } catch (err) {
       setActionError(
         err instanceof Error ? err.message : "Erro ao atualizar a tarefa."
@@ -257,11 +366,12 @@ function Dashboard() {
         throw new Error("Não foi possível excluir a tarefa.");
       }
 
-      setTasks((current) => current.filter((task) => task.id !== taskId));
-
       if (editingTaskId === taskId) {
         setEditingTaskId(null);
       }
+
+      // Recarrega a página atual para manter filtros e contagem consistentes.
+      setRefreshKey((current) => current + 1);
     } catch (err) {
       setActionError(
         err instanceof Error ? err.message : "Erro ao excluir a tarefa."
@@ -277,7 +387,14 @@ function Dashboard() {
     (task) => task.priority === "high" && !task.completed
   ).length;
 
-  if (loading) {
+  const hasActiveFilters =
+    appliedFilters.search !== "" ||
+    appliedFilters.priority !== "" ||
+    appliedFilters.status !== "all" ||
+    appliedFilters.dueDateFrom !== "" ||
+    appliedFilters.dueDateTo !== "";
+
+  if (loading && tasks.length === 0) {
     return <main className="dashboard-page">Carregando suas tarefas...</main>;
   }
 
@@ -336,7 +453,7 @@ function Dashboard() {
                 id="task-priority"
                 value={priority}
                 onChange={(event) =>
-                  setPriority(event.target.value as "low" | "medium" | "high")
+                  setPriority(event.target.value as Priority)
                 }
               >
                 <option value="low">Baixa</option>
@@ -377,22 +494,22 @@ function Dashboard() {
           <>
             <section className="dashboard-stats">
               <article className="stat-card">
-                <span>Total de tarefas</span>
+                <span>Tarefas nesta página</span>
                 <strong>{tasks.length}</strong>
               </article>
 
               <article className="stat-card">
-                <span>Concluídas</span>
+                <span>Concluídas nesta página</span>
                 <strong>{completedTasks}</strong>
               </article>
 
               <article className="stat-card">
-                <span>Pendentes</span>
+                <span>Pendentes nesta página</span>
                 <strong>{pendingTasks}</strong>
               </article>
 
               <article className="stat-card">
-                <span>Alta prioridade</span>
+                <span>Alta prioridade nesta página</span>
                 <strong>{highPriorityTasks}</strong>
               </article>
             </section>
@@ -400,14 +517,124 @@ function Dashboard() {
             <section className="dashboard-task-section">
               <h2>Minhas tarefas</h2>
 
+              <form
+                className="task-filters-form"
+                onSubmit={handleApplyFilters}
+              >
+                <div className="form-group task-search-field">
+                  <label htmlFor="task-search">Buscar tarefas</label>
+                  <input
+                    id="task-search"
+                    type="search"
+                    placeholder="Digite título ou descrição..."
+                    value={filterDraft.search}
+                    onChange={(event) =>
+                      setFilterDraft((current) => ({
+                        ...current,
+                        search: event.target.value,
+                      }))
+                    }
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="filter-priority">Prioridade</label>
+                  <select
+                    id="filter-priority"
+                    value={filterDraft.priority}
+                    onChange={(event) =>
+                      setFilterDraft((current) => ({
+                        ...current,
+                        priority: event.target.value as "" | Priority,
+                      }))
+                    }
+                  >
+                    <option value="">Todas</option>
+                    <option value="low">Baixa</option>
+                    <option value="medium">Média</option>
+                    <option value="high">Alta</option>
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="filter-status">Status</label>
+                  <select
+                    id="filter-status"
+                    value={filterDraft.status}
+                    onChange={(event) =>
+                      setFilterDraft((current) => ({
+                        ...current,
+                        status: event.target.value as StatusFilter,
+                      }))
+                    }
+                  >
+                    <option value="all">Todas</option>
+                    <option value="pending">Pendentes</option>
+                    <option value="completed">Concluídas</option>
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="filter-date-from">Prazo a partir de</label>
+                  <input
+                    id="filter-date-from"
+                    type="date"
+                    max={filterDraft.dueDateTo || undefined}
+                    value={filterDraft.dueDateFrom}
+                    onChange={(event) =>
+                      setFilterDraft((current) => ({
+                        ...current,
+                        dueDateFrom: event.target.value,
+                      }))
+                    }
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="filter-date-to">Prazo até</label>
+                  <input
+                    id="filter-date-to"
+                    type="date"
+                    min={filterDraft.dueDateFrom || undefined}
+                    value={filterDraft.dueDateTo}
+                    onChange={(event) =>
+                      setFilterDraft((current) => ({
+                        ...current,
+                        dueDateTo: event.target.value,
+                      }))
+                    }
+                  />
+                </div>
+
+                <div className="task-filter-actions">
+                  <button type="submit" className="task-action-button">
+                    Aplicar filtros
+                  </button>
+
+                  <button
+                    type="button"
+                    className="task-action-button"
+                    onClick={handleClearFilters}
+                  >
+                    Limpar
+                  </button>
+                </div>
+              </form>
+
               {actionError && (
                 <p className="form-message error" role="alert">
                   {actionError}
                 </p>
               )}
 
-              {tasks.length === 0 ? (
-                <p>Você ainda não possui tarefas cadastradas.</p>
+              {loading ? (
+                <p>Atualizando tarefas...</p>
+              ) : tasks.length === 0 ? (
+                <p>
+                  {hasActiveFilters
+                    ? "Nenhuma tarefa encontrada com esses filtros."
+                    : "Você ainda não possui tarefas cadastradas."}
+                </p>
               ) : (
                 <div className="dashboard-task-list">
                   {tasks.map((task) => (
@@ -465,12 +692,7 @@ function Dashboard() {
                               id={`edit-priority-${task.id}`}
                               value={editPriority}
                               onChange={(event) =>
-                                setEditPriority(
-                                  event.target.value as
-                                    | "low"
-                                    | "medium"
-                                    | "high"
-                                )
+                                setEditPriority(event.target.value as Priority)
                               }
                             >
                               <option value="low">Baixa</option>
@@ -582,6 +804,28 @@ function Dashboard() {
                   ))}
                 </div>
               )}
+
+              <div className="task-pagination">
+                <button
+                  type="button"
+                  className="task-action-button"
+                  onClick={() => setPage((current) => Math.max(1, current - 1))}
+                  disabled={page === 1 || loading}
+                >
+                  Anterior
+                </button>
+
+                <span>Página {page}</span>
+
+                <button
+                  type="button"
+                  className="task-action-button"
+                  onClick={() => setPage((current) => current + 1)}
+                  disabled={!hasNextPage || loading}
+                >
+                  Próxima
+                </button>
+              </div>
             </section>
           </>
         )}
