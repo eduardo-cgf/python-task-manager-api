@@ -1535,6 +1535,35 @@
   }
 }
 
+.dashboard-header-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  width: 100%;
+}
+
+.mobile-menu-button {
+  display: grid;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+
+  position: fixed;
+  top: 25px;
+  left: 275px;
+  z-index: 120;
+
+  visibility: visible;
+  opacity: 1;
+
+  background: #ffffff;
+  color: #172554;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
 @media (max-width: 480px) {
   .dashboard-header-title h1 {
     font-size: 1.25rem;
