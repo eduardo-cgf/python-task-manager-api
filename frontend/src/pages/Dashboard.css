@@ -16,26 +16,6 @@
    CABEÇALHO
 ======================================== */
 
-.dashboard-header {
-  min-height: 76px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px max(5%, calc((100% - 1120px) / 2));
-  background: #ffffff;
-  border-bottom: 1px solid #e8edf5;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.025);
-}
-
-.dashboard-header .brand {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  color: #172554;
-  font-size: 18px;
-  font-weight: 700;
-}
-
 .brand-icon {
   width: 36px;
   height: 36px;
@@ -63,74 +43,6 @@
 .logout-button:hover {
   background: #f1f5f9;
   border-color: #cbd5e1;
-}
-
-/* ========================================
-   CONTEÚDO PRINCIPAL
-======================================== */
-
-.dashboard-content {
-  width: min(1120px, calc(100% - 48px));
-  margin: 0 auto;
-  padding: 42px 0 64px;
-}
-
-.dashboard-welcome {
-  margin-bottom: 30px;
-}
-
-.dashboard-welcome h1 {
-  margin: 8px 0;
-  color: #172554;
-  font-size: 30px;
-  font-weight: 750;
-  letter-spacing: -0.8px;
-}
-
-/* ========================================
-   INDICADORES
-======================================== */
-
-.dashboard-stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
-  margin-bottom: 42px;
-}
-
-.stat-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 13px;
-  padding: 23px;
-  background: #ffffff;
-  border: 1px solid #e5eaf2;
-  border-radius: 14px;
-  box-shadow: 0 4px 15px rgba(15, 23, 42, 0.025);
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.stat-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
-}
-
-.stat-card span {
-  color: #64748b;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.stat-card strong {
-  color: #172554;
-  font-size: 30px;
-  font-weight: 750;
-  letter-spacing: -1px;
-}
-
-.stat-card-icon svg {
-  display: block;
 }
 
 /* ========================================

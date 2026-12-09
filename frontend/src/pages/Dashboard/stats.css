@@ -3,9 +3,17 @@
 ======================================== */
 
 .stat-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   gap: 15px;
   overflow: hidden;
   padding: 22px;
+  background: #ffffff;
+  border: 1px solid #e5eaf2;
+  border-radius: 14px;
+  box-shadow: 0 4px 15px rgba(15, 23, 42, 0.025);
+  transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .stat-card-heading {
@@ -71,4 +79,37 @@
 
 .stat-card--priority .stat-card-indicator {
   background: #dc2626;
+}
+
+/* ========================================
+   ESTRUTURA DOS INDICADORES
+======================================== */
+
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 42px;
+}
+
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+}
+
+.stat-card span {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.stat-card strong {
+  color: #172554;
+  font-size: 30px;
+  font-weight: 750;
+  letter-spacing: -1px;
+}
+
+.stat-card-icon svg {
+  display: block;
 }
