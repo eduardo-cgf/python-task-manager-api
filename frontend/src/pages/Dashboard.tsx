@@ -1,4 +1,12 @@
 import { useEffect, useState } from "react";
+import {
+  ListTodo,
+  CheckCircle2,
+  Clock3,
+  AlertCircle,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import type { FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { API_URL } from "../services/api";
@@ -493,24 +501,48 @@ function Dashboard() {
         {!error && (
           <>
             <section className="dashboard-stats">
-              <article className="stat-card">
-                <span>Tarefas nesta página</span>
+              <article className="stat-card stat-card--total">
+                <div className="stat-card-heading">
+                  <span>Tarefas nesta página</span>
+                  <span className="stat-card-icon">
+                    <ListTodo size={19} strokeWidth={2} />
+                  </span>
+                </div>
                 <strong>{tasks.length}</strong>
+                <div className="stat-card-indicator" />
               </article>
 
-              <article className="stat-card">
-                <span>Concluídas nesta página</span>
+              <article className="stat-card stat-card--completed">
+                <div className="stat-card-heading">
+                  <span>Concluídas nesta página</span>
+                  <span className="stat-card-icon">
+                    <CheckCircle2 size={19} strokeWidth={2} />
+                  </span>
+                </div>
                 <strong>{completedTasks}</strong>
+                <div className="stat-card-indicator" />
               </article>
 
-              <article className="stat-card">
-                <span>Pendentes nesta página</span>
+              <article className="stat-card stat-card--pending">
+                <div className="stat-card-heading">
+                  <span>Pendentes nesta página</span>
+                  <span className="stat-card-icon">
+                    <Clock3 size={19} strokeWidth={2} />
+                  </span>
+                </div>
                 <strong>{pendingTasks}</strong>
+                <div className="stat-card-indicator" />
               </article>
 
-              <article className="stat-card">
-                <span>Alta prioridade nesta página</span>
+              <article className="stat-card stat-card--priority">
+                <div className="stat-card-heading">
+                  <span>Alta prioridade nesta página</span>
+                  <span className="stat-card-icon">
+                    <AlertCircle size={19} strokeWidth={2} />
+                  </span>
+                </div>
                 <strong>{highPriorityTasks}</strong>
+                <div className="stat-card-indicator" />
               </article>
             </section>
 
@@ -766,8 +798,13 @@ function Dashboard() {
                               {task.completed ? "Concluída" : "Pendente"}
                             </span>
 
-                            <span className="task-priority">
-                              Prioridade: {task.priority}
+                            <span className={`task-priority ${task.priority}`}>
+                              Prioridade:{" "}
+                              {task.priority === "low"
+                                ? "Baixa"
+                                : task.priority === "medium"
+                                  ? "Média"
+                                  : "Alta"}
                             </span>
 
                             {task.due_date && (
@@ -808,22 +845,26 @@ function Dashboard() {
               <div className="task-pagination">
                 <button
                   type="button"
-                  className="task-action-button"
+                  className="task-page-button"
                   onClick={() => setPage((current) => Math.max(1, current - 1))}
                   disabled={page === 1 || loading}
+                  aria-label="Página anterior"
                 >
-                  Anterior
+                  <ChevronLeft size={19} />
                 </button>
 
-                <span>Página {page}</span>
+                <span className="task-page-indicator">
+                  Página <strong>{page}</strong>
+                </span>
 
                 <button
                   type="button"
-                  className="task-action-button"
+                  className="task-page-button"
                   onClick={() => setPage((current) => current + 1)}
                   disabled={!hasNextPage || loading}
+                  aria-label="Próxima página"
                 >
-                  Próxima
+                  <ChevronRight size={19} />
                 </button>
               </div>
             </section>
