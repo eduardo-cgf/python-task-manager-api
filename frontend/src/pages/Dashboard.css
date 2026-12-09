@@ -46,18 +46,6 @@
 }
 
 /* ========================================
-   SEÇÃO DE TAREFAS
-======================================== */
-
-.dashboard-task-section h2 {
-  margin: 0 0 20px;
-  color: #172554;
-  font-size: 21px;
-  font-weight: 700;
-  letter-spacing: -0.4px;
-}
-
-/* ========================================
    FILTROS
 ======================================== */
 
@@ -87,140 +75,8 @@
 }
 
 /* ========================================
-   LISTA DE TAREFAS
-======================================== */
-
-.dashboard-task-list {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.dashboard-task {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 22px;
-  padding: 23px 25px;
-  background: #ffffff;
-  border: 1px solid #e5eaf2;
-  border-radius: 13px;
-  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.025);
-  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-}
-
-.dashboard-task:hover {
-  transform: translateY(-2px);
-  border-color: #d5def5;
-  box-shadow: 0 7px 20px rgba(15, 23, 42, 0.055);
-}
-
-.task-main-info {
-  min-width: 0;
-  flex: 1;
-}
-
-.dashboard-task h3 {
-  margin: 0 0 9px;
-  color: #172554;
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.dashboard-task p {
-  margin: 0 0 12px;
-  color: #64748b;
-  font-size: 13px;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-
-.task-category,
-.task-priority,
-.task-due-date {
-  color: #64748b;
-  font-size: 12px;
-}
-
-.task-category {
-  display: inline-block;
-  padding: 5px 10px;
-  border-radius: 6px;
-  background: #f1f5f9;
-  color: #475569;
-  font-weight: 500;
-}
-
-.task-information {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 9px;
-  white-space: nowrap;
-}
-
-.task-status {
-  padding: 6px 11px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.task-status.completed {
-  background: #dcfce7;
-  color: #15803d;
-}
-
-.task-status.pending {
-  background: #fef3c7;
-  color: #a16207;
-}
-
-/* ========================================
    BOTÕES DE AÇÃO
 ======================================== */
-
-.task-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
-}
-
-.task-action-button {
-  min-height: 36px;
-  padding: 9px 14px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: #edf2ff;
-  color: #3456c5;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: 0.2s ease;
-}
-
-.task-action-button:hover:not(:disabled) {
-  background: #dfe8ff;
-  transform: translateY(-1px);
-}
-
-.task-action-button.delete {
-  background: #fff1f2;
-  color: #be123c;
-}
-
-.task-action-button.delete:hover:not(:disabled) {
-  background: #ffe0e5;
-}
-
-.task-action-button.cancel {
-  background: #f1f5f9;
-  color: #475569;
-}
-
-.task-action-button.cancel:hover:not(:disabled) {
-  background: #e2e8f0;
-}
 
 .task-action-button:disabled,
 .task-filter-actions button:disabled,

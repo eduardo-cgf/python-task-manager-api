@@ -1,3 +1,15 @@
+/* ========================================
+   SEÇÃO DE TAREFAS
+======================================== */
+
+.dashboard-task-section h2 {
+  margin: 0 0 20px;
+  color: #172554;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
 /* =========================================
    POLIMENTO VISUAL DOS CARDS DE TAREFAS
 ========================================= */
@@ -144,6 +156,15 @@
 
 .task-actions .task-action-button.delete:hover:not(:disabled) {
   background: #ffe4e6;
+}
+
+.task-actions .task-action-button.cancel {
+  color: #475569;
+  background: #f1f5f9;
+}
+
+.task-actions .task-action-button.cancel:hover:not(:disabled) {
+  background: #e2e8f0;
 }
 
 .task-actions .task-action-button:disabled {
