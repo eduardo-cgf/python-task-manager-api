@@ -1,0 +1,305 @@
+/* ========================================
+   SIDEBAR
+======================================== */
+
+.dashboard-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  width: 260px;
+  padding: 24px 16px;
+  background: #172554;
+  color: #ffffff;
+  transition: width 0.3s ease, transform 0.3s ease;
+}
+
+.sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  margin-bottom: 42px;
+  gap: 10px;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  white-space: nowrap;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.sidebar-brand .brand-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: #3456df;
+  color: #ffffff;
+  font-size: 1.2rem;
+}
+
+.sidebar-collapse-button {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #cbd5e1;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.sidebar-collapse-button:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+/* Navegação */
+
+.sidebar-navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sidebar-section-label {
+  margin: 0 0 8px 12px;
+  color: #94a3b8;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+}
+
+.sidebar-section-label:not(:first-child) {
+  margin-top: 28px;
+}
+
+.sidebar-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 13px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #cbd5e1;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.sidebar-nav-item svg {
+  flex-shrink: 0;
+}
+
+.sidebar-nav-item:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+}
+
+.sidebar-nav-item.active {
+  background: #3456df;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.sidebar-logout:hover {
+  background: rgba(220, 38, 38, 0.15);
+  color: #fca5a5;
+}
+
+/* Sidebar recolhida */
+
+.dashboard-page.sidebar-collapsed .dashboard-sidebar {
+  width: 78px;
+  padding: 24px 12px;
+}
+
+.dashboard-page.sidebar-collapsed .dashboard-main {
+  margin-left: 78px;
+}
+
+.dashboard-page.sidebar-collapsed .sidebar-top {
+  flex-direction: row;
+  justify-content: center;
+  position: relative;
+  margin-bottom: 42px;
+}
+
+.dashboard-page.sidebar-collapsed .sidebar-brand {
+  display: none;
+}
+
+.dashboard-page.sidebar-collapsed .sidebar-collapse-button {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.dashboard-page.sidebar-collapsed .sidebar-brand span,
+.dashboard-page.sidebar-collapsed .sidebar-section-label,
+.dashboard-page.sidebar-collapsed .sidebar-nav-item span {
+  display: none;
+}
+
+.dashboard-page.sidebar-collapsed .sidebar-nav-item {
+  justify-content: center;
+  padding: 0;
+}
+
+.dashboard-page.sidebar-collapsed .sidebar-bottom {
+  display: flex;
+  justify-content: center;
+}
+
+.dashboard-page.sidebar-collapsed .sidebar-bottom .sidebar-nav-item {
+  width: 46px;
+}
+
+/* Botão mobile: oculto por padrão no desktop */
+
+.mobile-menu-button {
+  display: none;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #172554;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.mobile-menu-button:hover {
+  background: #eef2ff;
+  color: #3456df;
+  border-color: #c7d2fe;
+}
+
+.mobile-menu-button:active {
+  transform: scale(0.95);
+}
+
+/* Overlay */
+
+.sidebar-overlay {
+  display: none;
+}
+
+/* ========================================
+   SIDEBAR MOBILE
+======================================== */
+
+@media (max-width: 768px) {
+  .dashboard-sidebar {
+    width: 260px;
+    padding: 24px 16px;
+    transform: translateX(-100%);
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      transform 0.3s ease,
+      visibility 0.3s ease;
+  }
+
+  .dashboard-sidebar.mobile-open {
+    width: 260px;
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .dashboard-page.sidebar-collapsed .dashboard-sidebar {
+    width: 260px;
+    padding: 24px 16px;
+  }
+
+  .dashboard-page.sidebar-collapsed .sidebar-top {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .dashboard-page.sidebar-collapsed .sidebar-brand {
+    display: flex;
+  }
+
+  .dashboard-page.sidebar-collapsed .sidebar-brand span,
+  .dashboard-page.sidebar-collapsed .sidebar-section-label,
+  .dashboard-page.sidebar-collapsed .sidebar-nav-item span {
+    display: initial;
+  }
+
+  .dashboard-page.sidebar-collapsed .sidebar-collapse-button {
+    position: static;
+    transform: none;
+  }
+
+  .dashboard-page.sidebar-collapsed .sidebar-nav-item {
+    justify-content: flex-start;
+    padding: 0 13px;
+  }
+
+  .dashboard-page.sidebar-collapsed .sidebar-bottom .sidebar-nav-item {
+    width: 100%;
+  }
+
+  .sidebar-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 99;
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: rgba(15, 23, 42, 0.5);
+  }
+
+  /* O controle mobile aparece apenas em telas pequenas */
+
+  .mobile-menu-button {
+    display: grid;
+    flex: 0 0 40px;
+    position: fixed;
+    top: 25px;
+    left: 275px;
+    z-index: 120;
+    visibility: visible;
+    opacity: 1;
+  }
+
+  /* No mobile, usamos somente o botão do cabeçalho */
+
+  .sidebar-collapse-button {
+    display: none;
+  }
+}
