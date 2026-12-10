@@ -1,14 +1,19 @@
-from fastapi import Depends, FastAPI, HTTPException, Query
-from sqlalchemy.orm import Session
-from datetime import datetime, timezone, date
-from .database import get_db
-from . import models, schemas
-from sqlalchemy import or_
-from .security import hash_password, verify_password, create_access_token
-from .dependencies import get_current_user
-from fastapi.middleware.cors import CORSMiddleware
+from datetime import date, datetime, timezone
 
+from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import or_
+from sqlalchemy.orm import Session
+
+from . import models, schemas
 from .config import CORS_ORIGINS
+from .database import get_db
+from .dependencies import get_current_user
+from .security import (
+    create_access_token,
+    hash_password,
+    verify_password,
+)
 
 app = FastAPI(
     title="Task Manager API",
@@ -52,8 +57,8 @@ def get_tasks(
     completed: bool | None = None,
     due_date_from: date | None = None,
     due_date_to: date | None = None,
-    skip: int = 0,
-    limit: int = 10
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=10, ge=1, le=100)
 ):
     
     query = db.query(models.Task).filter(
