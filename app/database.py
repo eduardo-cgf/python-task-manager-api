@@ -1,17 +1,8 @@
-import os
-
-from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
-# Load environment variables from .env file
-load_dotenv()
+from .config import DATABASE_URL
 
-# Obtain the database URL from environment variables
-DATABASE_URL = os.getenv("DATABASE_URL")
-
-if not DATABASE_URL:
-    raise ValueError("DATABASE_URL não foi definida no arquivo .env")
 
 # Create the SQLAlchemy engine
 engine = create_engine(

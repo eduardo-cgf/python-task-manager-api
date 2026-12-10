@@ -4,7 +4,7 @@ import jwt
 from sqlalchemy.orm import sessionmaker
 
 from app import models
-from app.security import SECRET_KEY, ALGORITHM
+from app.config import JWT_SECRET_KEY, JWT_ALGORITHM
 
 def test_authenticated_user_can_complete_task_lifecycle(auth_client):
     # 1. Register a new user
@@ -157,8 +157,8 @@ def test_task_endpoints_reject_invalid_and_expired_tokens(auth_client):
             "sub": "1",
             "exp": datetime.now(timezone.utc) - timedelta(minutes=1)
         },
-        SECRET_KEY,
-        algorithm=ALGORITHM
+        JWT_SECRET_KEY,
+        algorithm=JWT_ALGORITHM
     )
 
     tokens = [invalid_token, expired_token]

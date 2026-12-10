@@ -8,6 +8,8 @@ from .security import hash_password, verify_password, create_access_token
 from .dependencies import get_current_user
 from fastapi.middleware.cors import CORSMiddleware
 
+from .config import CORS_ORIGINS
+
 app = FastAPI(
     title="Task Manager API",
     description="An API for managing tasks, allowing users to create, read, update, and delete tasks, created with the purpose of learning FastAPI and SQLAlchemy.",
@@ -16,7 +18,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

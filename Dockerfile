@@ -16,8 +16,15 @@ COPY requirements.txt .
 # Install the dependencies from the requirements file
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy the current directory contents into the container at /app
-COPY . .
+# Create a non-root user
+RUN groupadd --system app && \
+    useradd --system --gid app --create-home app
+
+# Copy application files and assign ownership
+COPY --chown=app:app . .
+
+# Run the application as a non-root user
+USER app
 
 # Export the port that the application will run on
 EXPOSE 8000

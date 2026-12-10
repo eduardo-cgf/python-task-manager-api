@@ -1,23 +1,16 @@
-import os
-
 from datetime import datetime, timedelta, timezone
-from dotenv import load_dotenv
+
 from pwdlib import PasswordHash
 import jwt
 
-load_dotenv()
-
-password_hash = PasswordHash.recommended()
-
-# JWT configuration
-SECRET_KEY = os.getenv("JWT_SECRET_KEY")
-ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")
-ACCESS_TOKEN_EXPIRE_MINUTES = int(
-    os.getenv("JWT_ACCESS_TOKEN_EXPIRE_MINUTES", "30")
+from .config import (
+    JWT_ACCESS_TOKEN_EXPIRE_MINUTES,
+    JWT_ALGORITHM,
+    JWT_SECRET_KEY,
 )
 
-if not SECRET_KEY:
-    raise ValueError("JWT_SECRET_KEY não foi definida no arquivo .env")
+
+password_hash = PasswordHash.recommended()
 
 def hash_password(password: str) -> str:
     return password_hash.hash(password)
@@ -33,18 +26,16 @@ def verify_password(
 
 def create_access_token(user_id: int) -> str:
     expire = datetime.now(timezone.utc) + timedelta(
-        minutes=ACCESS_TOKEN_EXPIRE_MINUTES
+        minutes=JWT_ACCESS_TOKEN_EXPIRE_MINUTES
     )
 
     payload = {
         "sub": str(user_id),
-        "exp": expire
+        "exp": expire,
     }
 
-    token = jwt.encode(
+    return jwt.encode(
         payload,
-        SECRET_KEY,
-        algorithm=ALGORITHM
+        JWT_SECRET_KEY,
+        algorithm=JWT_ALGORITHM,
     )
-
-    return token

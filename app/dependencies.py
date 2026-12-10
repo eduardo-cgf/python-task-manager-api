@@ -6,7 +6,7 @@ from jwt.exceptions import InvalidTokenError
 
 from .database import get_db
 from . import models
-from .security import SECRET_KEY, ALGORITHM
+from .config import JWT_SECRET_KEY, JWT_ALGORITHM
 
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -30,8 +30,8 @@ def get_current_user(
     try:
         payload = jwt.decode(
             token,
-            SECRET_KEY,
-            algorithms=[ALGORITHM]
+            JWT_SECRET_KEY,
+            algorithms=[JWT_ALGORITHM]
         )
 
         user_id = payload.get("sub")
