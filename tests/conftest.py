@@ -4,6 +4,7 @@ import pytest
 from dotenv import load_dotenv
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import sessionmaker
 
 from app.database import Base, get_db
@@ -16,8 +17,23 @@ load_dotenv()
 TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL")
 
 if not TEST_DATABASE_URL:
-    raise ValueError("TEST_DATABASE_URL não foi definida no arquivo .env")
+    raise ValueError(
+        "TEST_DATABASE_URL não foi definida no arquivo .env"
+    )
 
+try:
+    test_database_name = make_url(TEST_DATABASE_URL).database
+except Exception as exc:
+    raise ValueError(
+        "TEST_DATABASE_URL possui um formato inválido."
+    ) from exc
+
+if test_database_name != "task_manager_test":
+    raise ValueError(
+        "Banco de dados incorreto para testes! "
+        "TEST_DATABASE_URL deve apontar para 'task_manager_test'. "
+        f"Banco identificado: {test_database_name!r}"
+    )
 
 test_engine = create_engine(
     TEST_DATABASE_URL,
