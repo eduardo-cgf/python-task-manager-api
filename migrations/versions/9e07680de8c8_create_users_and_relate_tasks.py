@@ -31,7 +31,7 @@ def upgrade() -> None:
     op.create_index(op.f('ix_users_email'), 'users', ['email'], unique=True)
     op.create_index(op.f('ix_users_id'), 'users', ['id'], unique=False)
     op.add_column('tasks', sa.Column('user_id', sa.Integer(), nullable=True))
-    op.create_foreign_key(None, 'tasks', 'users', ['user_id'], ['id'])
+    op.create_foreign_key("tasks_user_id_fkey", "tasks", "users", ["user_id"], ["id"])
     # ### end Alembic commands ###
 
 

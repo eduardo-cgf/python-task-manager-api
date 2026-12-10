@@ -37,7 +37,11 @@ class Task(Base):
     completed_at = Column(DateTime(timezone=True), nullable=True)
 
     # Foreign key linking task to its owner
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id", name="tasks_user_id_fkey"),
+        nullable=False
+    )
 
     # Relationship with user
     owner = relationship("User", back_populates="tasks")

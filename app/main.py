@@ -52,8 +52,11 @@ def health_check():
 def get_tasks(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
-    search: str | None = None,
-    priority: str | None = None,
+    search: str | None = Query(
+        default=None,
+        max_length=100
+    ),
+    priority: schemas.TaskPriority | None = Query(default=None),
     completed: bool | None = None,
     due_date_from: date | None = None,
     due_date_to: date | None = None,
