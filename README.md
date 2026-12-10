@@ -1,48 +1,85 @@
-# Python Task Manager API
+# Python Task Manager
 
-A full-stack task management application built with **FastAPI, PostgreSQL, React, and TypeScript**. The project combines a RESTful API with a responsive frontend, user authentication, and individual task management.
+A full-stack task management application built with **FastAPI, PostgreSQL, React, and TypeScript**.
 
-## Overview
+Python Task Manager combines a RESTful API with a responsive web interface, JWT authentication, user-specific task management, automated tests, and Docker-based development.
 
-Python Task Manager is a portfolio project developed to practice and demonstrate full-stack software development, including API design, database modeling, authentication, frontend integration, automated testing, and containerization.
+## Preview
 
-Users can create an account, authenticate, and manage their own tasks through an interactive dashboard.
+### User registration
+
+![User registration](docs/screenshots/creating_user.png)
+
+### Login
+
+![Login page](docs/screenshots/login_user.png)
+
+### Task dashboard
+
+![Task dashboard](docs/screenshots/task_view.png)
+
+### Task creation
+
+![Task creation form](docs/screenshots/task_creation.png)
+
+### Search and filters
+
+![Task search and filters](docs/screenshots/task_filters.png)
 
 ## Features
 
-### Authentication and user management
+### Authentication and security
+
 - User registration and login.
 - JWT-based authentication.
-- Secure password hashing with Argon2.
+- Password hashing with Argon2.
 - Protected API endpoints.
-- Individual task ownership and user data isolation.
-- Current user endpoint.
+- User-specific task ownership and data isolation.
+- Current authenticated user endpoint.
+- Environment-based application configuration.
 
 ### Task management
+
 - Create, retrieve, update, and delete tasks.
-- Task categories and descriptions.
-- Priority levels: low, medium, and high.
+- Task descriptions and categories.
+- Three priority levels: low, medium, and high.
 - Completion status tracking.
 - Creation and completion timestamps.
 - Optional due dates.
+- Automatic completion timestamp updates.
 
 ### Search, filtering, and pagination
+
 - Search tasks by title or description.
 - Filter by priority.
 - Filter by completion status.
 - Filter by due date range.
-- Backend pagination.
+- Combine multiple filters in a single request.
+- Backend pagination with configurable limits.
+
+### Input validation
+
+- Task titles are trimmed and validated.
+- Description and category length limits.
+- User name and email validation.
+- Password length requirements.
+- Priority restricted to supported values.
+- Query parameter validation.
+- Consistent handling of invalid requests.
 
 ### Frontend
+
 - Login and registration pages.
 - Responsive task management dashboard.
-- Task creation and editing forms.
+- Task creation and editing.
 - Task deletion.
 - Dashboard statistics.
-- Search, filters, and pagination.
+- Search and filtering interface.
+- Pagination.
 - Protected dashboard access.
+- API integration through a configurable base URL.
 
-## Technologies
+## Technology stack
 
 | Area | Technologies |
 |---|---|
@@ -59,12 +96,18 @@ Users can create an account, authenticate, and manage their own tasks through an
 | Routing | React Router |
 | Icons | Lucide React |
 | Containerization | Docker, Docker Compose |
+| CI | GitHub Actions |
 
 ## Project structure
 
 ```text
 python-task-manager-api/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+│
 ├── app/
+│   ├── config.py
 │   ├── database.py
 │   ├── dependencies.py
 │   ├── main.py
@@ -88,18 +131,31 @@ python-task-manager-api/
 │   ├── package.json
 │   └── vite.config.ts
 │
+├── docs/
+│   └── screenshots/
+│       ├── creating_user.png
+│       ├── login_user.png
+│       ├── task_creation.png
+│       ├── task_filters.png
+│       └── task_view.png
+│
 ├── migrations/
 │   └── versions/
 │
 ├── tests/
 │   ├── conftest.py
 │   ├── test_auth.py
-│   └── test_tasks.py
+│   ├── test_tasks.py
+│   ├── test_task_workflow.py
+│   └── test_validation.py
 │
+├── .dockerignore
 ├── .env.example
+├── .env.production.example
 ├── .gitignore
 ├── alembic.ini
 ├── docker-compose.yml
+├── docker-compose.prod.yml
 ├── Dockerfile
 ├── requirements.txt
 └── README.md
@@ -113,8 +169,8 @@ Make sure you have the following installed:
 
 - [Git](https://git-scm.com/)
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/)
-- [Node.js](https://nodejs.org/) (compatible with the Vite version used by the project)
-- Python 3.12 (optional for running backend tests outside Docker)
+- [Node.js](https://nodejs.org/) (Node.js 22 recommended)
+- Python 3.12 (for running backend tests locally)
 
 ### 1. Clone the repository
 
@@ -132,7 +188,7 @@ Create a `.env` file in the project root using the example:
 cp .env.example .env
 ```
 
-On Windows PowerShell, you can use:
+On Windows PowerShell:
 
 ```powershell
 Copy-Item .env.example .env
@@ -161,7 +217,7 @@ python -c "import secrets; print(secrets.token_urlsafe(32))"
 
 Use the generated value for `JWT_SECRET_KEY`.
 
-**Important:** Never commit your `.env` file or expose your secret keys and database credentials.
+**Important:** Never commit your `.env` file or expose secret keys and database credentials.
 
 ### 3. Start the backend and database
 
@@ -171,7 +227,7 @@ Build and start the Docker services:
 docker compose up --build -d
 ```
 
-The application uses PostgreSQL 17 and Docker Compose to run the database and API.
+The application uses Docker Compose to run the FastAPI backend and PostgreSQL database.
 
 ### 4. Run database migrations
 
@@ -181,7 +237,7 @@ Apply the database migrations:
 docker compose run --rm api alembic upgrade head
 ```
 
-This creates the database schema using Alembic.
+Alembic manages database schema changes and applies the migrations in order.
 
 ### 5. Access the backend
 
@@ -235,7 +291,7 @@ The frontend will be available at:
 http://localhost:5173
 ```
 
-## API endpoints
+## API documentation
 
 All task endpoints require a valid JWT bearer token.
 
@@ -251,7 +307,7 @@ All task endpoints require a valid JWT bearer token.
 | DELETE | `/tasks/{task_id}` | Delete a task |
 | GET | `/health` | Check API health |
 
-### Authentication example
+### Authentication
 
 Register a user:
 
@@ -306,12 +362,12 @@ The `GET /tasks` endpoint supports the following query parameters:
 | Parameter | Description |
 |---|---|
 | `search` | Search by title or description |
-| `priority` | Filter by task priority |
+| `priority` | Filter by priority (`low`, `medium`, `high`) |
 | `completed` | Filter by completion status |
 | `due_date_from` | Minimum due date |
 | `due_date_to` | Maximum due date |
 | `skip` | Number of records to skip |
-| `limit` | Maximum number of records to return |
+| `limit` | Maximum number of records to return (up to 100) |
 
 Filters can be combined in a single request.
 
@@ -341,7 +397,7 @@ docker compose run --rm api alembic current
 
 The backend test suite uses Pytest and HTTPX.
 
-Configure a separate test database using `TEST_DATABASE_URL` in the root `.env` file. Make sure the test database exists and is accessible before running the tests.
+Configure a separate test database using `TEST_DATABASE_URL` in the root `.env` file. The test configuration includes a safety check to ensure destructive test database operations target the dedicated `task_manager_test` database.
 
 Install the Python dependencies if running tests locally:
 
@@ -355,16 +411,18 @@ Run the tests:
 python -m pytest -v
 ```
 
-The tests cover:
+The test suite covers:
 
-- Task CRUD operations.
-- Input validation and error handling.
 - User registration and duplicate email handling.
 - Successful and unsuccessful authentication.
 - Protected endpoints.
+- Task CRUD operations.
+- Task workflow behavior.
 - User-specific task access and isolation.
+- Input validation and error handling.
+- Invalid query parameters.
 
-## Frontend quality checks
+### Frontend quality checks
 
 From the `frontend` directory, run:
 
@@ -378,35 +436,67 @@ Build the production frontend:
 npm run build
 ```
 
+## Continuous integration
+
+GitHub Actions automates backend and frontend quality checks.
+
+The workflow runs on:
+
+- Pushes to `main` and `refactor`.
+- Pull requests targeting `main`.
+- Manual workflow dispatch.
+
+The pipeline includes two jobs:
+
+**Backend Tests**
+- Sets up Python 3.12.
+- Starts a PostgreSQL 17 service.
+- Installs Python dependencies.
+- Runs the Pytest suite.
+
+**Frontend Checks**
+- Sets up Node.js 22.
+- Installs dependencies with `npm ci`.
+- Runs ESLint.
+- Builds the frontend with Vite and TypeScript.
+
+Workflow configuration: `.github/workflows/ci.yml`.
+
 ## Security considerations
 
 - Passwords are hashed using Argon2.
 - Authentication uses signed JWT access tokens.
 - Protected endpoints require bearer authentication.
 - Task queries are scoped to the authenticated user.
-- Environment variables are used for sensitive configuration.
+- Database and authentication settings are environment-based.
+- The Docker image runs the application as a non-root user.
 - The frontend stores the access token in session storage.
 
-This project is intended as a learning and portfolio application. Before production deployment, additional security hardening and environment-specific configuration should be reviewed.
+This project is intended as a learning and portfolio application. A production deployment should include additional security reviews and environment-specific configuration.
 
-## Future improvements
+## Production configuration
 
-Potential improvements include:
+The repository includes a separate production-oriented Docker Compose configuration:
 
-- Automated frontend tests.
-- Production deployment.
-- More comprehensive integration testing.
-- Enhanced authentication and session management.
-- CI/CD automation.
+- `docker-compose.prod.yml`
+- `.env.production.example`
+- `frontend/.env.production.example`
+
+The production Compose configuration runs database migrations before starting the API and includes an API health check.
+
+Actual deployment still requires configuring a hosting provider, an external PostgreSQL database, environment variables, and the frontend/API domains.
 
 ## Author
 
 **Eduardo Filho**
 
-Computer Engineering student interested in software development, backend engineering, and full-stack applications.
+Computer Engineering student at the Federal University of Goiás (UFG), Brazil.
+
+Interested in software development, backend engineering, and full-stack applications.
 
 - GitHub: [@eduardo-cgf](https://github.com/eduardo-cgf)
-- Project repository: [Python Task Manager API](https://github.com/eduardo-cgf/python-task-manager-api)
+- Project repository: [Python Task Manager](https://github.com/eduardo-cgf/python-task-manager-api)
+
 ---
 
-*Built as a portfolio project to explore backend engineering, frontend integration, database management, and software development practices.*
+*Built as a portfolio project to explore backend engineering, frontend development, database management, testing, and software engineering practices.*
